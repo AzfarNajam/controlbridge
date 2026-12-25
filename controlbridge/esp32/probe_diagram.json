@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "author": "ControlBridge",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-esp32-devkit-v1",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "lid",
+      "top": 50,
+      "left": 220,
+      "attrs": {
+        "color": "red",
+        "label": "Open lid",
+        "bounce": "0"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "esp:D18",
+      "lid:1.l",
+      "green",
+      []
+    ],
+    [
+      "esp:GND.1",
+      "lid:2.l",
+      "black",
+      []
+    ],
+    [
+      "esp:TX0",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX0",
+      "$serialMonitor:TX",
+      "",
+      []
+    ]
+  ]
+}
