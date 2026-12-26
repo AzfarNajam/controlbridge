@@ -1,5 +1,7 @@
 # ControlBridge
 
+[![Verification](https://github.com/AzfarNajam/controlbridge/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AzfarNajam/controlbridge/actions/workflows/ci.yml)
+
 ControlBridge is an offline security controls lab. It evaluates whether synthetic evidence explicitly shows that a storage account disallows anonymous blob access. The report keeps evidence quality visible so that missing or stale data cannot quietly become a pass.
 
 ```mermaid
@@ -35,7 +37,21 @@ The previous monitor reported 10 openings. The new recorder saved all 25 pairs o
 3. Compare TEST and PAIR lines with [the baseline](docs/widths.js) and [the new captures](docs/pairs.js). PAIR contains trial ID, target in milliseconds, falling edge, rising edge and first check in microseconds, then the open flag. Subtract the falling timestamp from the rising timestamp for observed width. Scheduling can change results near 30 ms.
 4. For manual practice use [the button circuit](controlbridge/esp32/diagram.json) with TIMED disabled. Inspect raw transitions separately from confirmed state changes. The interrupt stores timestamp and level in a bounded queue. The main loop processes events and checks the level after a 30 ms wait. The queue holds 31 pending entries and stops the run on overflow. The queue is volatile. Save the serial log to retain evidence.
 
-This simulation did not test physical hardware, contact bounce rejection or burst capacity. Device events are separate from storage assessments.
+## What the tests verify
+
+The [timing tests](tests/test_widths.py) and [paired capture tests](tests/test_pairs.py) check the saved Wokwi serial records above. The [recorder tests](tests/test_recorder.py) run the manual-mode firmware on Python with a simulated clock and GPIO input. Run just those tests with `python -m unittest discover -s tests -p test_recorder.py -v`.
+
+| Simulated input | Expected recorder behaviour |
+| --- | --- |
+| 10 ms pulse ending during the wait | Keep both edges without confirming an opening |
+| Three transitions on press and three on release | Keep all six edges and confirm one opening and one closing |
+| 31 edges before the first poll | Retain all 31 in order |
+| 32 edges before the first poll | Stop and flag incomplete evidence |
+| Three batches of 20 edges | Preserve all 60 timestamps and levels as the queue wraps |
+
+These are deterministic software tests. The Wokwi runs used clean pulses. Physical contact bounce, interrupt latency and maximum hardware event rates remain unmeasured.
+
+The [storage tests](tests/test_pipeline.py) cover evidence freshness, invalid inputs, report integrity, HTML escaping and exit status. Storage decisions are independent of device events.
 
 ## Run the example
 
