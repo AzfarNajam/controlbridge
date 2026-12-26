@@ -77,6 +77,23 @@ class RecorderTests(unittest.TestCase):
     def test_bouncing_press_and_release_confirm_once_each(self):
         self.check_replay([1000, 3000, 7000, 101000, 103000, 107000], [True, False])
 
+    def test_wokwi_confirmations_match_host_replay(self):
+        capture = RECORDER.parents[2] / "docs" / "bounce.json"
+        data = json.loads(capture.read_text(encoding="utf-8"))
+        for mode, edges in (("bounce_off", [1000, 101000]),
+                            ("bounce_on", [1000, 3000, 7000, 101000, 103000, 107000])):
+            states = "".join("0" if e["lid_open"] else "1" for e in replay(edges)
+                             if e["kind"] == "confirmed")
+            self.assertEqual(states, "01")
+            self.assertEqual(len(data[mode]), 5)
+            for trial, (callbacks, recorded) in enumerate(data[mode], 1):
+                with self.subTest(mode=mode, trial=trial):
+                    self.assertEqual(recorded, states)
+                    if mode == "bounce_off":
+                        self.assertEqual(callbacks, 2)
+                    else:
+                        self.assertGreater(callbacks, 2)
+
     def test_31_pending_edges_are_retained(self):
         self.check_replay(list(range(100, 3200, 100)), [True])
 

@@ -1,0 +1,6 @@
+{
+  "source": "Wokwi ESP32 MicroPython, manual button, GPIO 18",
+  "format": "Serial summary transcription. Each row gives callback count and confirmed levels, 0 open and 1 closed. Raw level strings omitted.",
+  "bounce_on": [[20, "01"], [23, "01"], [21, "01"], [21, "01"], [24, "01"]],
+  "bounce_off": [[2, "01"], [2, "01"], [2, "01"], [2, "01"], [2, "01"]]
+}
